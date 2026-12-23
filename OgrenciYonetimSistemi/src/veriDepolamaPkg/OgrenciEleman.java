@@ -3,7 +3,7 @@ package veriDepolamaPkg;
 import java.util.Locale;
 
 public class OgrenciEleman {
-    // Kapsulleme : Degiskenler private tanimlandi, kontrolsuz degisim yapılmasın diye
+    // Kapsulleme: Degiskenler private tanimlandi, kontrolsuz degisim yapilmasin diye
     private String okulNo;
     private String ad;
     private String soyad;
@@ -13,15 +13,12 @@ public class OgrenciEleman {
     private int cezaSayisi;
     private String durum;
 
-    // Tek yonlu bagli liste icin sonraki dugum referansi, hazır liste kullanmadıgımız icin
-    OgrenciEleman sonraki;
-
-    // boş listede en başta tanımlananlar.
+    // Varsayilan degerlerle bos ogrenci nesnesi olusturur
     public OgrenciEleman() {
         this("", "", "", "Bilgisayar Mühendisliği", 1, 0.0, 0, "Aktif");
     }
 
-    // bilgilere göre yeni ogrenci nesnesi olusturan kurucu metot
+    // Bilgilere gore yeni ogrenci nesnesi olusturan kurucu metot
     public OgrenciEleman(String okulNo, String ad, String soyad, String bolum,
                          int sinif, double gano, int cezaSayisi, String durum) {
         this.okulNo = temizle(okulNo);
@@ -32,10 +29,9 @@ public class OgrenciEleman {
         this.gano = gano;
         this.cezaSayisi = Math.max(0, cezaSayisi);
         this.durum = disiplinDurumuHesapla(this.cezaSayisi, temizle(durum));
-        this.sonraki = null;
     }
 
-    // Disiplin Kurali: 3 de uzaklaştırma 5 de atılma
+    // Disiplin Kurali: 3 de uzaklastirma, 5 de atilma
     public static String disiplinDurumuHesapla(int ceza, String mevcutDurum) {
         if (ceza >= 5) {
             return "Okuldan Atıldı";
@@ -49,19 +45,61 @@ public class OgrenciEleman {
         return (mevcutDurum == null || mevcutDurum.isEmpty()) ? "Aktif" : mevcutDurum;
     }
 
-    // Dosyadaki kayıtlarda ; oldugu icin kullanıcı ; girerse , yapar düzen saglar.
+    // Dosya duzenini bozacak ; ve satir sonu karakterlerini temizler
     private String temizle(String metin) {
-        return (metin == null) ? "" : metin.trim().replace(";", ",");
+        if (metin == null) {
+            return "";
+        }
+        return metin.trim()
+                .replace(";", ",")
+                .replace("\r", " ")
+                .replace("\n", " ");
     }
 
-    // Ogrenci bilgisini araya ; koyarak tek satırda yazdırır
+    // Ogrenci bilgisini araya ; koyarak tek satir metne cevirir (.txt yazma icin)
     public String dosyaSatirinaCevir() {
         return okulNo + ";" + ad + ";" + soyad + ";" + bolum + ";"
                 + sinif + ";" + String.format(Locale.US, "%.2f", gano) + ";"
                 + cezaSayisi + ";" + durum;
     }
 
-    // Getter ve Setter metotlari deger okuma(get) ve güncellemek(set) için kullanılır.
+    // .txt dosyasindan okunan tek satiri OgrenciEleman nesnesine cevirir (hataliysa null doner)
+    public static OgrenciEleman satirdanOlustur(String satir) {
+        if (satir == null) {
+            return null;
+        }
+        String temizSatir = satir.replace("\uFEFF", "").trim();
+        if (temizSatir.isEmpty()) {
+            return null;
+        }
+
+        // -1 parametresi sondaki bos alanin kaybolmasini engeller
+        String[] parcalar = temizSatir.split(";", -1);
+        if (parcalar.length != 8 || parcalar[0].trim().isEmpty()) {
+            return null;
+        }
+
+        try {
+            int sinif = Integer.parseInt(parcalar[4].trim());
+            double gano = Double.parseDouble(parcalar[5].trim().replace(",", "."));
+            int cezaSayisi = Integer.parseInt(parcalar[6].trim());
+
+            return new OgrenciEleman(
+                    parcalar[0],
+                    parcalar[1],
+                    parcalar[2],
+                    parcalar[3],
+                    sinif,
+                    gano,
+                    cezaSayisi,
+                    parcalar[7]
+            );
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    // Getter ve Setter metotlari deger okuma (get) ve guncelleme (set) icin kullanilir
     public String getOkulNo() { return okulNo; }
     public void setOkulNo(String okulNo) { this.okulNo = temizle(okulNo); }
 
