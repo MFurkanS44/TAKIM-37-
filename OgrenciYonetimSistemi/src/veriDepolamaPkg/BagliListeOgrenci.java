@@ -1,59 +1,48 @@
 package veriDepolamaPkg;
 
-public class BagliListeOgrenci {
-    private OgrenciEleman bas;
-    private int elemanSayisi;
+import java.util.ArrayList;
 
+public class BagliListeOgrenci {
+    private ArrayList<OgrenciEleman> liste;
+
+    public BagliListeOgrenci() {
+        this.liste = new ArrayList<>();
+    }
+
+    public ArrayList<OgrenciEleman> getListe() {
+        return liste;
+    }
+
+    // Eski cagrilarla uyum icin ilk elemani dondurur
     public OgrenciEleman getBas() {
-        return bas;
+        return liste.isEmpty() ? null : liste.get(0);
     }
 
     public int getElemanSayisi() {
-        return elemanSayisi;
+        return liste.size();
     }
 
-    // yeni eklenen ogrenciyi listenin sonuna while dongusu ile gidip ekler.
+    // Yeni eklenen ogrenciyi ArrayList'in sonuna ekler
     public void ekle(OgrenciEleman yeni) {
         if (yeni == null) return;
-        yeni.sonraki = null;
-        if (bas == null) {
-            bas = yeni;
-        } else {
-            OgrenciEleman gecici = bas;
-            while (gecici.sonraki != null) {
-                gecici = gecici.sonraki;
-            }
-            gecici.sonraki = yeni;
-        }
-        elemanSayisi++;
+        liste.add(yeni);
     }
 
-    // Okul numarasina gore secilen ogrenciyi siler 
+    // Okul numarasina gore secilen ogrenciyi siler
     public OgrenciEleman sil(String okulNo) {
-        if (bas == null || okulNo == null) return null;
+        if (okulNo == null) return null;
+        String arananNo = okulNo.trim();
 
-        if (bas.getOkulNo().equalsIgnoreCase(okulNo.trim())) {
-            OgrenciEleman silinen = bas;
-            bas = bas.sonraki;
-            elemanSayisi--;
-            return silinen;
-        }
-
-        OgrenciEleman onceki = bas;
-        OgrenciEleman mevcut = bas.sonraki;
-        while (mevcut != null) {
-            if (mevcut.getOkulNo().equalsIgnoreCase(okulNo.trim())) {
-                onceki.sonraki = mevcut.sonraki;
-                elemanSayisi--;
-                return mevcut;
+        for (int i = 0; i < liste.size(); i++) {
+            OgrenciEleman mevcut = liste.get(i);
+            if (mevcut.getOkulNo() != null && mevcut.getOkulNo().equalsIgnoreCase(arananNo)) {
+                return liste.remove(i);
             }
-            onceki = mevcut;
-            mevcut = mevcut.sonraki;
         }
         return null;
     }
 
-    // Bagli liste okul no ile ogrenciyi bulup uzerinde ogrenci bilgilerini gunceller
+    // Okul no ile ogrenciyi bulup uzerinde ogrenci bilgilerini gunceller
     public boolean guncelle(String eskiNo, String yeniNo, String ad, String soyad,
                             String bolum, int sinif, double gano, int ceza, String durum) {
         OgrenciEleman hedef = okulNoIleBul(eskiNo);
@@ -70,32 +59,25 @@ public class BagliListeOgrenci {
         return true;
     }
 
-    // Okul numarasina gore ogrenci arar bulamazsa null donderir.
+    // Okul numarasina gore ogrenci arar bulamazsa null dondurur
     public OgrenciEleman okulNoIleBul(String okulNo) {
         if (okulNo == null) return null;
-        OgrenciEleman gecici = bas;
-        while (gecici != null) {
-            if (gecici.getOkulNo().equalsIgnoreCase(okulNo.trim())) {
-                return gecici;
+        String arananNo = okulNo.trim();
+
+        for (OgrenciEleman mevcut : liste) {
+            if (mevcut.getOkulNo() != null && mevcut.getOkulNo().equalsIgnoreCase(arananNo)) {
+                return mevcut;
             }
-            gecici = gecici.sonraki;
         }
         return null;
     }
 
-    // ArrayList kullanmadıgımız icin diziye (OgrenciEleman[]) aktardık yazdırma ve listeleme icin
+    // Dizi bekleyen siniflarla uyum icin ArrayList'i OgrenciEleman[] dizisine cevirir
     public OgrenciEleman[] diziyeCevir() {
-        OgrenciEleman[] dizi = new OgrenciEleman[elemanSayisi];
-        OgrenciEleman gecici = bas;
-        int i = 0;
-        while (gecici != null && i < elemanSayisi) {
-            dizi[i++] = gecici;
-            gecici = gecici.sonraki;
-        }
-        return dizi;
+        return liste.toArray(new OgrenciEleman[0]);
     }
 
-    // 'main metodu yok' hatası verdigi icin test amaclı kod
+    // 'main metodu yok' hatasi verdigi icin test amacli kod
     public static void main(String[] args) {
         BagliListeOgrenci liste = new BagliListeOgrenci();
         liste.ekle(new OgrenciEleman("02230201014", "Ahmet", "Yılmaz", "Bilgisayar Mühendisliği", 2, 3.45, 0, "Aktif"));
