@@ -1,0 +1,4 @@
+02230201014;Ahmet;Yılmaz;Bilgisayar Mühendisliği;2;3.45;0;Aktif
+02220205011;Mehmet;Demir;Yazılım Mühendisliği;3;2.65;3;1 Hafta Uzaklaştırma
+02210203042;Burak;Çelik;Makine Mühendisliği;4;1.95;5;Okuldan Atıldı
+02240201055;Zeynep;Aydın;Endüstri Mühendisliği;1;3.10;0;Aktif
